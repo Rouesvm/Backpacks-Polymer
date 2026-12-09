@@ -130,4 +130,8 @@ public class BackpackUtils {
             BackpackInventory.resizeInventory(uuid, totalSlots);
         }
     }
+
+    public static float clamp(final float value, final float min, final float max) {
+        return value < min ? min : Math.min(value, max);
+    }
 }

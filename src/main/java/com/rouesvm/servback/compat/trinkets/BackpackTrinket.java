@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -101,9 +102,13 @@ public class BackpackTrinket implements TrinketCallback {
             return false;
         }
 
-        BundleGuiItem item = (BundleGuiItem) backpack.getItem();
-        item.place(new BlockPlaceContext(player, hand, backpack, hitResult));
+        Item item = backpack.getItem();
 
+        if (!(item instanceof BundleGuiItem bundleGuiItem)) {
+            return false;
+        }
+
+        bundleGuiItem.place(new BlockPlaceContext(player, hand, backpack, hitResult));
         return true;
     }
 

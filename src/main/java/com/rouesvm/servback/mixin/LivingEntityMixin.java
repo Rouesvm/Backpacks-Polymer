@@ -1,5 +1,6 @@
 package com.rouesvm.servback.mixin;
 
+import com.rouesvm.servback.technical.BackpackUtils;
 import com.rouesvm.servback.technical.cosmetic.BackInterface;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,7 +56,7 @@ public class LivingEntityMixin implements BackInterface {
         this.customBodyYaw += diff * 0.3f;
 
         float clampDiff = Mth.wrapDegrees(yaw - this.customBodyYaw);
-        clampDiff = Mth.clampedLerp(clampDiff, -75f, 75f);
+        clampDiff = BackpackUtils.clamp(clampDiff, -75f, 75f);
 
         this.customBodyYaw = yaw - clampDiff;
 
@@ -63,6 +64,7 @@ public class LivingEntityMixin implements BackInterface {
             this.customBodyYaw += clampDiff * 0.25f;
         }
     }
+
 
     @Override
     @Unique

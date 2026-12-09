@@ -55,7 +55,7 @@ public class LivingEntityMixin implements BackInterface {
         this.customBodyYaw += diff * 0.3f;
 
         float clampDiff = Mth.wrapDegrees(yaw - this.customBodyYaw);
-        clampDiff = Mth.clamp(clampDiff, -75f, 75f);
+        clampDiff = Mth.clampedLerp(clampDiff, -75f, 75f);
 
         this.customBodyYaw = yaw - clampDiff;
 

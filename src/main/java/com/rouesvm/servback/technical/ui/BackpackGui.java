@@ -144,7 +144,7 @@ public class BackpackGui extends BasicInventoryGui {
 
             for (int i = startIndex + leftPadding; i < endIndex - rightPadding; i++) {
                 int inventoryIndex = (row * amountToPad) + (i - (startIndex + leftPadding));
-                this.setSlot(i, new BackpackSlot(this.inventory, inventoryIndex, i, 0));
+                this.setSlot(i, new BackpackSlot(this.inventory, inventoryIndex, i, 0, Slot.Section.CONTAINER));
             }
         }
     }

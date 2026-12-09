@@ -114,4 +114,8 @@ public class ServerBackpacks implements ModInitializer {
 	public static boolean isBedrock(UUID player) {
 		return hasGeyserLoaded && player != null && ServerBackpacks.BEDROCK_PLAYERS.contains(player);
 	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
 }

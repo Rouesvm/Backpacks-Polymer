@@ -1,9 +1,6 @@
 package com.rouesvm.servback.content.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -15,14 +12,17 @@ import com.rouesvm.servback.technical.manager.BackpackManager;
 import com.rouesvm.servback.technical.ui.BackpackGui;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.ArrayList;
@@ -38,35 +38,31 @@ public class BackpackCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> init(dispatcher));
     }
 
-    private static final Permission ADMIN_PERMISSION = new Permission.HasCommandLevel(PermissionLevel.ADMINS);
-    private static final Permission REGULAR_PERMISSION = new Permission.HasCommandLevel(PermissionLevel.ALL);
-
     public static void init(CommandDispatcher<CommandSourceStack> dispatcher) {
         if (ServerBackpacks.hasTrinketLoaded) TrinketsBackpack.initialize(dispatcher);
-
         dispatcher.register(literal("backpacks")
-                .requires(source -> source.permissions().hasPermission(REGULAR_PERMISSION))
+                .requires(PermissionPredicates.require(ServerBackpacks.id("main"), PermissionLevel.ALL))
                 .executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal("Server Backpacks! by Rouesvm"), false);
                     return 1;
                 }).then(literal("backup")
-                        .requires(source -> source.permissions().hasPermission(ADMIN_PERMISSION))
+                        .requires(PermissionPredicates.require(ServerBackpacks.id("backup"), PermissionLevel.ADMINS))
                         .executes(context -> {
                             context.getSource().sendSuccess(() -> Component.translatable("command.serverbackpacks.backup"), false);
                             BackpackManager.createBackupAndSave();
                             return 1;
                 })).then(literal("list")
-                        .requires(source -> source.permissions().hasPermission(ADMIN_PERMISSION))
+                        .requires(PermissionPredicates.require(ServerBackpacks.id("backup"), PermissionLevel.ADMINS))
                         .executes(context -> listBackpacks(context, 1))
-                                .then(argument("page", IntegerArgumentType.integer(1))
-                                        .executes(context -> listBackpacks(context,
-                                                IntegerArgumentType.getInteger(context, "page")))
+                                .then(argument("page", IntegerArgument.integer(1))
+                                        .executes(context ->
+                                                listBackpacks(context, IntegerArgument.getInteger(context, "page")))
                                 )
                 ).then(literal("open")
-                        .requires(source -> source.permissions().hasPermission(ADMIN_PERMISSION))
-                        .then(argument("uuid", StringArgumentType.word())
+                        .requires(PermissionPredicates.require(ServerBackpacks.id("open"), PermissionLevel.ADMINS))
+                        .then(argument("uuid", StringArgument.word())
                                 .executes(context -> {
-                                    String search = StringArgumentType.getString(context, "uuid");
+                                    String search = StringArgument.getString(context, "uuid");
                                     if (!search.isEmpty()) {
                                         if (search.length() != 36) throw new CommandSyntaxException(
                                                     CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException(),
@@ -108,7 +104,7 @@ public class BackpackCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> toggleCommand() {
         return literal("set")
-                .requires(source -> source.permissions().hasPermission(REGULAR_PERMISSION))
+                .requires(PermissionPredicates.require(ServerBackpacks.id("set"), PermissionLevel.ALL))
                 .then(booleanAttachmentCommand(
                         "place_with_mainhand_full",
                         BackpackPersistentDataAttachmentRegistry.PLACE_WITH_HAND_FULL
@@ -138,11 +134,11 @@ public class BackpackCommands {
     private static LiteralArgumentBuilder<CommandSourceStack> booleanAttachmentCommand(String name, AttachmentType<Boolean> attachment) {
         return literal(name)
                 .executes(context -> getAttachment(context.getSource(), attachment))
-                .then(argument("value", BoolArgumentType.bool())
+                .then(argument("value", BooleanArgument.bool())
                         .executes(context -> setAttachment(
                                 context.getSource(),
                                 attachment,
-                                BoolArgumentType.getBool(context, "value")
+                                BooleanArgument.getBool(context, "value")
                         )));
     }
 

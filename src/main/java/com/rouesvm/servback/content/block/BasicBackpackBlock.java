@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -91,12 +92,12 @@ public class BasicBackpackBlock extends BasicPolymerBlock implements EntityBlock
 
     @Override
     public @NonNull BlockState playerWillDestroy(@NonNull Level world, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull Player player) {
-        spawnAfterBreak(state, (ServerLevel) world, pos, null, false);
+        spawnAfterBreak(state, (ServerLevel) world, pos, null, false, player);
         return super.playerWillDestroy(world, pos, state, player);
     }
 
     @Override
-    protected void spawnAfterBreak(@NonNull BlockState state, ServerLevel world, @NonNull BlockPos pos, @Nullable ItemStack tool, boolean dropExperience) {
+    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience, @org.jspecify.annotations.Nullable Entity breaker) {
         BasicBackpackBlockEntity entity = (BasicBackpackBlockEntity) world.getBlockEntity(pos);
         if (entity == null) return;
 

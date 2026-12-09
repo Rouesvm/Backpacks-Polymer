@@ -11,6 +11,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
@@ -134,7 +135,8 @@ public class BasicInventoryGui extends SimpleGui {
 
     public void fillSlots() {
         for (int slot = 0; slot < containerSize; slot++) {
-            this.setSlot(slot, new NonBackpackSlot(this.inventory, slot, slot, 0));
+            Slot slotRedirectOrPlayer = this.getSlotRedirectOrPlayer(slot);
+            this.setSlot(slot, new NonBackpackSlot(this.inventory, slot, slot, 0, Slot.Section.CONTAINER));
         }
     }
 }

@@ -52,7 +52,7 @@ public class BackpackCommands {
                             BackpackManager.createBackupAndSave();
                             return 1;
                 })).then(literal("list")
-                        .requires(PermissionPredicates.require(ServerBackpacks.id("backup"), PermissionLevel.ADMINS))
+                        .requires(PermissionPredicates.require(ServerBackpacks.id("list"), PermissionLevel.ADMINS))
                         .executes(context -> listBackpacks(context, 1))
                                 .then(argument("page", IntegerArgument.integer(1))
                                         .executes(context ->

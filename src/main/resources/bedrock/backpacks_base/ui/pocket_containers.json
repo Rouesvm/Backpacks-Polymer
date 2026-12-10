@@ -48,7 +48,7 @@
           "layer": 2,
           "anchor_from": "top_middle",
           "$chest_title": "$container_title",
-          "$header_label": "($chest_title - 'chest.row.1' - 'chest.row.2' - 'chest.row.4' - 'chest.row.5')"
+          "$header_label": "($chest_title - 'chest.row.1' - 'chest.row.2' - 'chest.row.4' - 'chest.row.5' - 'chest.smith')"
         }
       }
     ]
@@ -118,12 +118,157 @@
     ]
   },
 
+  //----------------------
+  // Smithing Recipe Panels
+  //----------------------
+
+  "recipe_header_pocket": {
+    "type": "panel",
+    "size": [ "100%", "50%" ],
+    "controls": [
+      {
+        "smithing_icon": {
+          "type": "image",
+          "texture": "textures/ui/smithing_icon",
+          "size": [ 30, 30 ],
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [ -5, -10 ],
+          "layer": 3
+        }
+      },
+      {
+        "title": {
+          "type": "label",
+          "$chest_title": "$container_title",
+          "text": "($chest_title - 'chest.smith')",
+          "color": "$pocket_title_text_color",
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [ 30, -20 ],
+          "layer": 3
+        }
+      }
+    ]
+  },
+
+  "recipe_input_cell": {
+    "type": "panel",
+    "size": "$recipe_cell_size",
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "container_items"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#collection_index < 3)",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      { "slot@common.pocket_ui_container_item": { "size": [ "100%", "100%" ] } }
+    ]
+  },
+
+  "recipe_result_cell": {
+    "type": "panel",
+    "size": "$recipe_cell_size",
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "container_items"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#collection_index = 3)",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      { "slot@common.pocket_ui_container_item": { "size": [ "100%", "100%" ] } },
+      {
+        "arrow": {
+          "type": "image",
+          "texture": "textures/ui/arrow_inactive",
+          "size": [ 22, 15 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "right_middle",
+          "offset": [ -4, 0 ]
+        }
+      }
+    ]
+  },
+
+  "recipe_slots_pocket": {
+    "type": "panel",
+    "size": [ "100%", "50%" ],
+    "layer": 3,
+    "$recipe_cell_size": [ 26, 26 ],
+    "$recipe_grid_size": [ 104, 26 ],
+    "controls": [
+      {
+        "slot_area": {
+          "type": "panel",
+          "size": [ 134, 26 ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "controls": [
+            {
+              "input_grid": {
+                "type": "grid",
+                "size": "$recipe_grid_size",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "grid_dimensions": [ 4, 1 ],
+                "maximum_grid_items": 4,
+                "collection_name": "container_items",
+                "grid_item_template": "pocket_containers.recipe_input_cell",
+                "$item_collection_name": "container_items",
+                "layer": 2
+              }
+            },
+            {
+              "result_grid": {
+                "type": "grid",
+                "size": "$recipe_grid_size",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [ 30, 0 ],
+                "grid_dimensions": [ 4, 1 ],
+                "maximum_grid_items": 4,
+                "collection_name": "container_items",
+                "grid_item_template": "pocket_containers.recipe_result_cell",
+                "$item_collection_name": "container_items",
+                "layer": 1
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "recipe_panel_pocket": {
+    "type": "stack_panel",
+    "size": [ 166, 100 ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "offset": [ 0, -20 ],
+    "controls": [
+      { "header@pocket_containers.recipe_header_pocket": {} },
+      { "slots@pocket_containers.recipe_slots_pocket": {} }
+    ]
+  },
+
   //--------------------
   // Screen Definitions
   //--------------------
 
   "panel": {
     "type": "panel",
+    "$grid_ignored|default": false,
+    "$recipe_ignored|default": true,
     "controls": [
       { "container_gamepad_helpers@common.container_gamepad_helpers": { "layer": 3 } },
       { "header@header_area": { "layer": 2 } },
@@ -137,7 +282,21 @@
       {
         "container@half_screen": {
           "anchor_from": "top_middle",
-          "$pane_collection": "container_items"
+          "$pane_collection": "container_items",
+          "ignored": "$grid_ignored"
+        }
+      },
+      {
+        "recipe_half": {
+          "type": "panel",
+          "size": [ "50%", "100%-27px" ],
+          "offset": [ 0, 27 ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_left",
+          "ignored": "$recipe_ignored",
+          "controls": [
+            { "recipe@pocket_containers.recipe_panel_pocket": {} }
+          ]
         }
       },
       { "selected_item_details_factory@common.selected_item_details_factory": {} },
@@ -156,6 +315,12 @@
   "small_chest_panel@panel": {
     "$chest_title": "$container_title",
     "variables": [
+      {
+        "requires": "(not (($chest_title - 'chest.smith') = $chest_title))",
+        "$container_size": 9,
+        "$grid_ignored": true,
+        "$recipe_ignored": false
+      },
       {
         "requires": "(not (($chest_title - 'chest.row.1') = $chest_title))",
         "$container_size": 9

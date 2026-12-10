@@ -6,7 +6,8 @@
     "ItemEntityMixin",
     "LivingEntityMixin",
     "ShapedRecipeMixin",
-    "ShulkerBoxMixin"
+    "ShulkerBoxMixin",
+    "SmithingTableMixin"
   ],
   "injectors": {
     "defaultRequire": 1

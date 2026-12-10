@@ -26,6 +26,107 @@
     "$item_collection_name": "container_items"
   },
 
+  "ghost_slot": {
+    "type": "panel",
+    "size": [ 18, 18 ],
+    "$ghost_texture": "textures/ui/ghost_slot_0",
+    "controls": [
+      { "slot@chest.chest_grid_item": {} },
+      {
+        "ghost_icon": {
+          "type": "image",
+          "texture": "$ghost_texture",
+          "size": [ 16, 16 ],
+          "alpha": 0.4,
+          "layer": 5,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#item_id_aux",
+              "binding_type": "collection",
+              "binding_collection_name": "container_items"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#item_id_aux = 0)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "recipe_row": {
+    "type": "stack_panel",
+    "orientation": "horizontal",
+    "size": [ "100%c", 18 ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "collection_name": "container_items",
+    "controls": [
+      { "slot_0@chest.ghost_slot": { "collection_index": 0, "$ghost_texture": "textures/ui/ghost_slot_0" } },
+      { "slot_1@chest.ghost_slot": { "collection_index": 1, "$ghost_texture": "textures/ui/ghost_slot_1" } },
+      { "slot_2@chest.ghost_slot": { "collection_index": 2, "$ghost_texture": "textures/ui/ghost_slot_2" } },
+      {
+        "arrow_panel": {
+          "type": "panel",
+          "size": [ 36, 18 ],
+          "controls": [
+            {
+              "arrow": {
+                "type": "image",
+                "texture": "textures/ui/arrow_large",
+                "size": [ 22, 15 ],
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      },
+      { "result@chest.chest_grid_item": { "collection_index": 3 } }
+    ]
+  },
+
+  "recipe_header": {
+    "type": "stack_panel",
+    "orientation": "horizontal",
+    "size": [ "100%c", 30 ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "hammer_icon": {
+          "type": "image",
+          "texture": "textures/ui/smithing_icon",
+          "size": [ 30, 30 ]
+        }
+      },
+      { "spacer": { "type": "panel", "size": [ 4, 30 ] } },
+      {
+        "title_panel": {
+          "type": "panel",
+          "size": [ "100%c", 30 ],
+          "controls": [
+            {
+              "title": {
+                "type": "label",
+                "$chest_title": "$container_title",
+                "text": "($chest_title - 'chest.row.1' - 'chest.row.2' - 'chest.row.4' - 'chest.row.5' - 'chest.smith')",
+                "color": "$title_text_color",
+                "size": [ "default", "default" ],
+                "anchor_from": "left_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
   "small_chest_grid": {
     "type": "grid",
     "$size": [ 162, 54 ],
@@ -103,11 +204,38 @@
     "offset": [ 0, 12 ],
     "anchor_to": "top_left",
     "anchor_from": "top_left",
+    "$chest_title": "$container_title",
+    "$grid_ignored": false,
+    "$recipe_ignored": true,
+    "variables": [
+      {
+        "requires": "(not (($chest_title - 'chest.smith') = $chest_title))",
+        "$grid_ignored": true,
+        "$recipe_ignored": false
+      }
+    ],
     "controls": [
-      { "chest_label@chest.chest_label": {} },
+      {
+        "chest_label@chest.chest_label": {
+          "ignored": "$grid_ignored"
+        }
+      },
+      {
+        "recipe_header@chest.recipe_header": {
+          "offset": [ 7, -9 ],
+          "ignored": "$recipe_ignored"
+        }
+      },
       {
         "small_chest_grid@chest.small_chest_grid": {
-          "offset": [ 7, 9 ]
+          "offset": [ 7, 9 ],
+          "ignored": "$grid_ignored"
+        }
+      },
+      {
+        "recipe_row@chest.recipe_row": {
+          "offset": [ 0, 27 ],
+          "ignored": "$recipe_ignored"
         }
       }
     ]
@@ -152,9 +280,7 @@
           "variables": [
             {
               "requires": "(not (($chest_title - 'chest.row.2') = $chest_title))",
-       
-              "$size": [ 176, 149 ]
-        
+              "$size": [ 176, 166 ] // 149
             },
             {
               "requires": "(not (($chest_title - 'chest.row.1') = $chest_title))",

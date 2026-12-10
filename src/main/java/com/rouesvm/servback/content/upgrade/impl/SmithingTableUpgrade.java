@@ -1,8 +1,10 @@
 package com.rouesvm.servback.content.upgrade.impl;
 
+import com.rouesvm.servback.ServerBackpacks;
 import com.rouesvm.servback.content.upgrade.ClickableUpgrade;
 import com.rouesvm.servback.content.upgrade.Upgrade;
 import com.rouesvm.servback.registry.BackpackUpgradeRegistry;
+import com.rouesvm.servback.technical.ui.FakeSmithingTableGui;
 import com.rouesvm.servback.technical.ui.VirtualSmithingTableScreenHandler;
 import com.rouesvm.servback.technical.ui.VirtualStonecutterScreenHandler;
 import net.minecraft.network.chat.Component;
@@ -24,10 +26,12 @@ public class SmithingTableUpgrade extends Upgrade implements ClickableUpgrade {
 
     public boolean openGui(ServerPlayer serverPlayer, boolean isRight, boolean inContainer) {
         if (isRight != inContainer) {
-            serverPlayer.openMenu(new SimpleMenuProvider((syncId, inventory, player) ->
-                    new VirtualSmithingTableScreenHandler(syncId, inventory),
-                    Component.translatable("container.upgrade")
-            ));
+            if (ServerBackpacks.isBedrock(serverPlayer))
+                FakeSmithingTableGui.open(serverPlayer);
+            else serverPlayer.openMenu(new SimpleMenuProvider((syncId, inventory, player) ->
+                        new VirtualSmithingTableScreenHandler(syncId, inventory),
+                        Component.translatable("container.upgrade")
+                ));
             return true;
         }
 

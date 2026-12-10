@@ -1,7 +1,6 @@
 package com.rouesvm.servback.technical.ui;
 
 import com.rouesvm.servback.ServerBackpacks;
-import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
@@ -76,18 +74,6 @@ public class FakeSmithingTableGui extends SimpleGui {
         result.setItem(0, output);
     }
 
-    private class Listener implements ContainerListener {
-        @Override
-        public void slotChanged(AbstractContainerMenu container, int slotIndex, ItemStack itemStack) {
-            updateResult();
-        }
-
-        @Override
-        public void dataChanged(AbstractContainerMenu container, int id, int value) {
-
-        }
-    }
-
     private class ResultSlot extends Slot {
         ResultSlot() {
             super(result, 0, 0, 0);
@@ -111,18 +97,22 @@ public class FakeSmithingTableGui extends SimpleGui {
         }
     }
 
+    // reminder: read the fucking docs
+
     @Override
     public void onManualClose() {
-        for (int i = 0; i < inputs.getContainerSize(); i++) {
-            ItemStack left = inputs.removeItemNoUpdate(i);
-            if (!left.isEmpty()) player.getInventory().placeItemBackInInventory(left, Prediction.PREDICTED);
-        }
-        super.onManualClose();
+        onClose();
     }
 
     @Override
     public void onPlayerClose(boolean success) {
-        onManualClose();
-        super.onPlayerClose(success);
+        onClose();
+    }
+
+    public void onClose() {
+        for (int i = 0; i < inputs.getContainerSize(); i++) {
+            ItemStack left = inputs.removeItemNoUpdate(i);
+            if (!left.isEmpty()) player.getInventory().placeItemBackInInventory(left, Prediction.PREDICTED);
+        }
     }
 }

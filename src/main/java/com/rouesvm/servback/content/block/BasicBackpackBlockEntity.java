@@ -64,7 +64,6 @@ public class BasicBackpackBlockEntity extends BlockEntity {
     protected void applyImplicitComponents(DataComponentGetter components) {
         CustomData component = components.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         Optional<String> itemString = component.copyTag().getString("name");
-        itemString.ifPresent(System.out::println);
         Item item = itemString.map(Identifier::tryParse)
                 .map(BuiltInRegistries.ITEM::getValue)
                 .orElseGet(() -> BackpackItemJsonRegistry.getBackpackByName("small"));

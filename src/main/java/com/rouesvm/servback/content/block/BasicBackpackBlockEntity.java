@@ -1,5 +1,6 @@
 package com.rouesvm.servback.content.block;
 
+import com.rouesvm.servback.content.item.BundleGuiItem;
 import com.rouesvm.servback.content.item.impl.ContainerItem;
 import com.rouesvm.servback.registry.block.BackpackBlockEntityRegistry;
 import com.rouesvm.servback.registry.item.BackpackItemJsonRegistry;
@@ -63,7 +64,8 @@ public class BasicBackpackBlockEntity extends BlockEntity {
     protected void applyImplicitComponents(DataComponentGetter components) {
         CustomData component = components.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         Optional<String> itemString = component.copyTag().getString("name");
-        ContainerItem item = (ContainerItem) itemString.map(Identifier::tryParse)
+        itemString.ifPresent(System.out::println);
+        Item item = itemString.map(Identifier::tryParse)
                 .map(BuiltInRegistries.ITEM::getValue)
                 .orElseGet(() -> BackpackItemJsonRegistry.getBackpackByName("small"));
 

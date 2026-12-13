@@ -43,9 +43,9 @@ public class FakeSmithingTableGui extends SimpleGui {
         }
         this.setTitle(title);
 
-        this.setSlot(0, new Slot(inputs, 0, 0, 0));
-        this.setSlot(1, new Slot(inputs, 1, 0, 0));
-        this.setSlot(2, new Slot(inputs, 2, 0, 0));
+        this.setSlot(0, new Slot(inputs, 0, 0, 0, Slot.Section.INPUT));
+        this.setSlot(1, new Slot(inputs, 1, 0, 0, Slot.Section.INPUT));
+        this.setSlot(2, new Slot(inputs, 2, 0, 0, Slot.Section.INPUT));
         this.setSlot(3, new ResultSlot());
 
         this.open();
@@ -90,7 +90,7 @@ public class FakeSmithingTableGui extends SimpleGui {
 
     private class ResultSlot extends Slot {
         ResultSlot() {
-            super(result, 0, 0, 0);
+            super(result, 0, 0, 0, Section.RESULT);
         }
 
         @Override
